@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 50px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        .weather-container {
+            background: white;
+            width: 400px;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px #bbb;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2196f3;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0b7dda;
+        }
+
+        .result {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .temp {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .condition {
+            font-size: 1.2rem;
+        }
+
+        img {
+            width: 90px;
+        }
+
+        .error {
+            margin-top: 15px;
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Weather Dashboard</h1>
+
+    <div class="weather-container">
+        <input type="text" id="cityInput" placeholder="Enter city name...">
+        <button id="getWeatherBtn">Get Weather</button>
+
+        <div id="errorMsg" class="error"></div>
+
+        <div id="weatherResult" class="result" style="display: none;">
+            <h2 id="cityName"></h2>
+            <img id="weatherIcon">
+            <div class="temp" id="temperature"></div>
+            <div class="condition" id="condition"></div>
+        </div>
+    </div>
+
+<script>
+document.getElementById("getWeatherBtn").addEventListener("click", function () {
+    let city = document.getElementById("cityInput").value.trim();
+    let errorMsg = document.getElementById("errorMsg");
+    let result = document.getElementById("weatherResult");
+
+    errorMsg.textContent = "";
+    result.style.display = "none";
+
+    if (city === "") {
+        errorMsg.textContent = "Please enter a city name.";
+        return;
+    }
+
+    // API URL
+    let apiKey = "YOUR_API_KEY_HERE"; // Replace with your OpenWeatherMap API key
+    let url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+    fetch(url)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("City not found.");
+            }
+            return response.json();
+        })
+        .then(data => {
+            // Parse JSON data
+            let temp = data.main.temp;
+            let condition = data.weather[0].main;
+            let icon = data.weather[0].icon;
+            let cityName = data.name;
+
+            // Update UI
+            document.getElementById("cityName").textContent = cityName;
+            document.getElementById("temperature").textContent = temp + "°C";
+            document.getElementById("condition").textContent = condition;
+            document.getElementById("weatherIcon").src =
+                `https://openweathermap.org/img/wn/${icon}@2x.png`;
+
+            result.style.display = "block";
+        })
+        .catch(error => {
+            errorMsg.textContent = "Error: Invalid city name or network issue.";
+        });
+});
+</script>
+
+</body>
+</html>
